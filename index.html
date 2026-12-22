@@ -1,274 +1,285 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>The Magic Plant Journey</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div id="app">
-      <!-- Live 3D WebGL Magical Garden Canvas -->
-      <canvas id="game-canvas" aria-label="The Magic Plant Journey 3D Garden"></canvas>
 
-      <!-- Confetti & Petal Celebration Layer -->
-      <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Magic Plant Journey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap"
+    rel="stylesheet" />
+</head>
 
-      <!-- Hover tooltip for 3D interactive objects -->
-      <div id="cursor-tooltip" class="cursor-tooltip hidden" aria-hidden="true"></div>
+<body>
+  <div id="app">
+    <!-- Live 3D WebGL Magical Garden Canvas -->
+    <canvas id="game-canvas" aria-label="The Magic Plant Journey 3D Garden"></canvas>
 
-      <!-- 3D Anatomy Pin Callout Labels (projected dynamically) -->
-      <div id="anatomy-pins" class="anatomy-pins hidden" aria-hidden="true"></div>
+    <!-- Confetti & Petal Celebration Layer -->
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-      <!-- 3D Drag & Drop Target Slots (Level 6 Plant Parts Labeling) -->
-      <div id="dnd-3d-overlay" class="dnd-3d-overlay hidden"></div>
+    <!-- Hover tooltip for 3D interactive objects -->
+    <div id="cursor-tooltip" class="cursor-tooltip hidden" aria-hidden="true"></div>
 
-      <!-- ───────── MAIN MENU SCREEN ───────── -->
-      <section id="main-menu" class="menu-overlay" aria-label="Main Menu">
-        <div class="menu-top-bar">
-          <div class="crest-group">
-            <div class="crest-pill">
-              <span class="crest-icon" data-icon="star"></span>
-              <span id="menu-stars-count">0 / 45</span>
-            </div>
-            <div class="crest-pill crest-levels">
-              <span class="crest-icon" data-icon="sprout"></span>
-              <span id="menu-completed-count">0 / 15</span>
-            </div>
+    <!-- 3D Anatomy Pin Callout Labels (projected dynamically) -->
+    <div id="anatomy-pins" class="anatomy-pins hidden" aria-hidden="true"></div>
+
+    <!-- 3D Drag & Drop Target Slots (Level 6 Plant Parts Labeling) -->
+    <div id="dnd-3d-overlay" class="dnd-3d-overlay hidden"></div>
+
+    <!-- ───────── MAIN MENU SCREEN ───────── -->
+    <section id="main-menu" class="menu-overlay" aria-label="Main Menu">
+      <div class="menu-top-bar">
+        <div class="crest-group">
+          <div class="crest-pill">
+            <span class="crest-icon" data-icon="star"></span>
+            <span id="menu-stars-count">0 / 45</span>
           </div>
+          <div class="crest-pill crest-levels">
+            <span class="crest-icon" data-icon="sprout"></span>
+            <span id="menu-completed-count">0 / 15</span>
+          </div>
+        </div>
 
-          <button id="menu-sound-btn" class="btn-botanic btn-circle btn-teal" title="Sound ON" aria-label="Toggle Sound" aria-pressed="true">
+        <button id="menu-sound-btn" class="btn-botanic btn-circle btn-teal" title="Sound ON" aria-label="Toggle Sound"
+          aria-pressed="true">
+          <span class="sound-icon"></span>
+        </button>
+      </div>
+
+      <div class="menu-hero">
+        <div class="hero-crest-badge">
+          <span class="hero-leaf-icon" data-icon="leaf"></span>
+          <span>Interactive 3D Botanical Adventure</span>
+          <span class="hero-leaf-icon flip-x" data-icon="leaf"></span>
+        </div>
+        <h1 class="game-title">
+          <span class="title-top">THE MAGIC</span>
+          <span class="title-main">PLANT JOURNEY</span>
+        </h1>
+        <div class="hero-vine-divider" data-icon="vineCorner"></div>
+      </div>
+
+      <div class="menu-actions">
+        <button id="btn-play" class="btn-botanic btn-emerald btn-hero-play">
+          <span class="btn-svg-slot" data-icon="play"></span>
+          <span>Play Journey</span>
+        </button>
+        <div class="menu-secondary-row">
+          <button id="btn-levels" class="btn-botanic btn-marigold">
+            <span class="btn-svg-slot" data-icon="map"></span>
+            <span>Garden Map (15)</span>
+          </button>
+          <button id="btn-how-to" class="btn-botanic btn-cerulean">
+            <span class="btn-svg-slot" data-icon="book"></span>
+            <span>Field Guide</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── GAMEPLAY INTERFACE ───────── -->
+    <section id="game-hud" class="game-hud hidden" aria-label="Game Controls">
+      <div class="hud-top">
+        <div class="hud-left">
+          <button id="btn-home" class="btn-botanic btn-icon-sq btn-parchment" title="Main Menu" aria-label="Home">
+            <span data-icon="home"></span>
+          </button>
+          <button id="btn-pause" class="btn-botanic btn-icon-sq btn-parchment" title="Pause Game" aria-label="Pause">
+            <span data-icon="pause"></span>
+          </button>
+          <button id="hud-sound-btn" class="btn-botanic btn-icon-sq btn-teal" title="Toggle Sound"
+            aria-label="Toggle Sound" aria-pressed="true">
             <span class="sound-icon"></span>
           </button>
         </div>
 
-        <div class="menu-hero">
-          <div class="hero-crest-badge">
-            <span class="hero-leaf-icon" data-icon="leaf"></span>
-            <span>Interactive 3D Botanical Adventure</span>
-            <span class="hero-leaf-icon flip-x" data-icon="leaf"></span>
-          </div>
-          <h1 class="game-title">
-            <span class="title-top">THE MAGIC</span>
-            <span class="title-main">PLANT JOURNEY</span>
-          </h1>
-          <div class="hero-vine-divider" data-icon="vineCorner"></div>
-        </div>
-
-        <div class="menu-actions">
-          <button id="btn-play" class="btn-botanic btn-emerald btn-hero-play">
-            <span class="btn-svg-slot" data-icon="play"></span>
-            <span>Play Journey</span>
-          </button>
-          <div class="menu-secondary-row">
-            <button id="btn-levels" class="btn-botanic btn-marigold">
-              <span class="btn-svg-slot" data-icon="map"></span>
-              <span>Garden Map (15)</span>
-            </button>
-            <button id="btn-how-to" class="btn-botanic btn-cerulean">
-              <span class="btn-svg-slot" data-icon="book"></span>
-              <span>Field Guide</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ───────── GAMEPLAY INTERFACE ───────── -->
-      <section id="game-hud" class="game-hud hidden" aria-label="Game Controls">
-        <div class="hud-top">
-          <div class="hud-left">
-            <button id="btn-home" class="btn-botanic btn-icon-sq btn-parchment" title="Main Menu" aria-label="Home">
-              <span data-icon="home"></span>
-            </button>
-            <button id="btn-pause" class="btn-botanic btn-icon-sq btn-parchment" title="Pause Game" aria-label="Pause">
-              <span data-icon="pause"></span>
-            </button>
-            <button id="hud-sound-btn" class="btn-botanic btn-icon-sq btn-teal" title="Toggle Sound" aria-label="Toggle Sound" aria-pressed="true">
-              <span class="sound-icon"></span>
-            </button>
-          </div>
-
-          <div class="hud-center">
-            <div class="level-banner-card">
-              <div class="ring-wrap" aria-hidden="true">
-                <svg viewBox="0 0 36 36" class="ring-svg">
-                  <path class="ring-bg" d="M18 3 a15 15 0 1 1 0 30 a15 15 0 1 1 0-30" />
-                  <path id="hud-ring-fill" class="ring-fg" stroke-dasharray="94.25" stroke-dashoffset="88" d="M18 3 a15 15 0 1 1 0 30 a15 15 0 1 1 0-30" />
-                </svg>
-                <span id="hud-ring-num" class="ring-num">1</span>
+        <div class="hud-center">
+          <div class="level-banner-card">
+            <div class="ring-wrap" aria-hidden="true">
+              <svg viewBox="0 0 36 36" class="ring-svg">
+                <path class="ring-bg" d="M18 3 a15 15 0 1 1 0 30 a15 15 0 1 1 0-30" />
+                <path id="hud-ring-fill" class="ring-fg" stroke-dasharray="94.25" stroke-dashoffset="88"
+                  d="M18 3 a15 15 0 1 1 0 30 a15 15 0 1 1 0-30" />
+              </svg>
+              <span id="hud-ring-num" class="ring-num">1</span>
+            </div>
+            <div class="level-banner-meta">
+              <div class="level-banner-top">
+                <span id="hud-level-badge" class="level-badge-text">Level 1 / 15</span>
+                <span id="hud-chapter-chip" class="chapter-mini-chip">Seed Bed</span>
               </div>
-              <div class="level-banner-meta">
-                <div class="level-banner-top">
-                  <span id="hud-level-badge" class="level-badge-text">Level 1 / 15</span>
-                  <span id="hud-chapter-chip" class="chapter-mini-chip">Seed Bed</span>
-                </div>
-                <div id="hud-level-title" class="hud-level-title">Discover Seeds</div>
-                <div class="progress-track">
-                  <div id="hud-progress-fill" class="progress-fill" style="width: 6%"></div>
-                </div>
+              <div id="hud-level-title" class="hud-level-title">Discover Seeds</div>
+              <div class="progress-track">
+                <div id="hud-progress-fill" class="progress-fill" style="width: 6%"></div>
               </div>
             </div>
           </div>
-
-          <div class="hud-right">
-            <button id="btn-root-toggle" class="btn-botanic btn-sm btn-bark" title="Toggle Underground Root View">
-              <span class="btn-svg-slot" data-icon="roots"></span>
-              <span class="hide-xs">Root View</span>
-            </button>
-            <div class="crest-pill hud-stat-pill">
-              <span class="crest-icon" data-icon="star"></span>
-              <span id="hud-stars">0</span>
-            </div>
-            <div class="crest-pill hud-stat-pill hide-xs">
-              <span class="crest-icon" data-icon="trophy"></span>
-              <span id="hud-score">0</span>
-            </div>
-          </div>
         </div>
 
-        <!-- Compact Objective Ribbon -->
-        <div id="instruction-banner" class="objective-ribbon">
-          <span id="stage-tag" class="stage-chip">Activity</span>
-          <p id="instruction-text" class="objective-text">Explore your magical 3D garden!</p>
-        </div>
-
-        <!-- Friendly Hint / Success Toast -->
-        <div id="feedback-toast" class="feedback-toast hidden" role="status" aria-live="polite"></div>
-
-        <!-- Collapsible Learning Tip Drawer (keeps 3D garden unobstructed!) -->
-        <div class="tip-corner">
-          <button id="btn-tip-toggle" class="tip-fab" title="Toggle Science Fact" aria-expanded="false">
-            <span data-icon="bulb"></span>
-            <span class="hide-xs">Science Fact</span>
+        <div class="hud-right">
+          <button id="btn-root-toggle" class="btn-botanic btn-sm btn-bark" title="Toggle Underground Root View">
+            <span class="btn-svg-slot" data-icon="roots"></span>
+            <span class="hide-xs">Root View</span>
           </button>
-          <div id="fact-card" class="fact-popover hidden">
-            <div class="fact-popover-head">
-              <span data-icon="bulb"></span>
-              <strong>Garden Fact</strong>
-              <button id="btn-tip-close" class="tip-close-x" aria-label="Hide Fact">✖</button>
-            </div>
-            <p id="fact-text"></p>
+          <div class="crest-pill hud-stat-pill">
+            <span class="crest-icon" data-icon="star"></span>
+            <span id="hud-stars">0</span>
           </div>
-        </div>
-
-        <!-- Dynamic Bottom Action Workbench -->
-        <div id="action-dock" class="action-dock"></div>
-      </section>
-
-      <!-- ───────── LEVEL SELECTION MODAL: GARDEN ADVENTURE MAP ───────── -->
-      <div id="modal-levels" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="levels-heading">
-        <div class="modal-card modal-map">
-          <div class="modal-header">
-            <div class="modal-title-stack">
-              <span class="modal-kicker">5 Chapters • 15 Interactive Levels</span>
-              <h2 id="levels-heading">Magical Garden Trail</h2>
-            </div>
-            <div class="modal-header-actions">
-              <button id="btn-unlock-all" class="btn-botanic btn-sm btn-lavender">Unlock All Levels</button>
-              <button id="btn-back-levels" class="btn-botanic btn-sm btn-parchment" aria-label="Back">← Back</button>
-              <button id="btn-close-levels" class="btn-botanic btn-icon-sq btn-coral" aria-label="Close">✖</button>
-            </div>
-          </div>
-
-          <div id="decorations-bar" class="decorations-strip"></div>
-          <div id="levels-grid" class="chapters-container"></div>
-        </div>
-      </div>
-
-      <!-- ───────── HOW TO PLAY MODAL: FIELD GUIDE ───────── -->
-      <div id="modal-howto" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="howto-heading">
-        <div class="modal-card modal-guide">
-          <div class="modal-header">
-            <div class="modal-title-stack">
-              <span class="modal-kicker">Quick Explorer Guide</span>
-              <h2 id="howto-heading">How to Play</h2>
-            </div>
-            <div class="modal-header-actions">
-              <button id="btn-back-howto" class="btn-botanic btn-sm btn-parchment" aria-label="Back">← Back</button>
-              <button id="btn-close-howto" class="btn-botanic btn-icon-sq btn-coral" aria-label="Close">✖</button>
-            </div>
-          </div>
-
-          <div class="guide-grid">
-            <div class="guide-card">
-              <div class="guide-icon-box box-amber" data-icon="shovel"></div>
-              <h3>1. Plant &amp; Discover</h3>
-              <p>Inspect real seeds, dig cozy soil holes with the 3D shovel, plant the seed, and tuck it under soft earth.</p>
-            </div>
-            <div class="guide-card">
-              <div class="guide-icon-box box-sky" data-icon="water"></div>
-              <h3>2. Water, Air &amp; Warmth</h3>
-              <p>Pour water to the green zone, clear shade clouds, aim the Sun Dial, and see seeds germinate in the dark with water, air &amp; warmth!</p>
-            </div>
-            <div class="guide-card">
-              <div class="guide-icon-box box-green" data-icon="roots"></div>
-              <h3>3. Watch 3D Growth</h3>
-              <p>Open <em>Root View</em> to watch underground roots spread, scrub the time-lapse slider, unfold leaves, and conduct the blooming flower!</p>
-            </div>
-            <div class="guide-card">
-              <div class="guide-icon-box box-rose" data-icon="cycle"></div>
-              <h3>4. Master the Cycle</h3>
-              <p>Drag-and-drop or tap-to-place all 6 illustrated stage cards in order to earn stars and unlock garden decorations!</p>
-            </div>
-          </div>
-
-          <div class="guide-tip-bar">
-            <span data-icon="sun"></span>
-            <span>Drag anywhere on the sky or grass to gently orbit the 3D garden camera. Scroll to zoom!</span>
-          </div>
-
-          <div class="modal-footer">
-            <button id="btn-howto-play" class="btn-botanic btn-emerald">Start Gardening!</button>
+          <div class="crest-pill hud-stat-pill hide-xs">
+            <span class="crest-icon" data-icon="trophy"></span>
+            <span id="hud-score">0</span>
           </div>
         </div>
       </div>
 
-      <!-- ───────── PAUSE MODAL ───────── -->
-      <div id="modal-pause" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
-        <div class="modal-card modal-compact">
-          <div class="pause-emblem" data-icon="leaf"></div>
-          <h2 id="pause-heading">Garden Paused</h2>
-          <p class="modal-sub">Take a breather — your butterflies and plant are waiting right here.</p>
-          <div class="pause-buttons">
-            <button id="btn-resume" class="btn-botanic btn-emerald">Resume Playing</button>
-            <button id="btn-restart-level" class="btn-botanic btn-cerulean">Restart Level</button>
-            <button id="btn-pause-levels" class="btn-botanic btn-marigold">Garden Map (15)</button>
-            <button id="btn-pause-home" class="btn-botanic btn-parchment">Main Menu</button>
-          </div>
-        </div>
+      <!-- Compact Objective Ribbon -->
+      <div id="instruction-banner" class="objective-ribbon">
+        <span id="stage-tag" class="stage-chip">Activity</span>
+        <p id="instruction-text" class="objective-text">Explore your magical 3D garden!</p>
       </div>
 
-      <!-- ───────── LEVEL COMPLETE CELEBRATION MODAL ───────── -->
-      <div id="modal-complete" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="complete-heading">
-        <div class="modal-card modal-celebrate">
-          <div class="celebrate-ribbon">Level Complete!</div>
-          <div class="celebrate-stars" id="complete-stars"></div>
-          <h2 id="complete-heading">Wonderful Gardening!</h2>
-          <p id="complete-message" class="celebrate-msg">Your plant is growing!</p>
-          <div class="celebrate-fact-box">
+      <!-- Friendly Hint / Success Toast -->
+      <div id="feedback-toast" class="feedback-toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- Collapsible Learning Tip Drawer (keeps 3D garden unobstructed!) -->
+      <div class="tip-corner">
+        <button id="btn-tip-toggle" class="tip-fab" title="Toggle Science Fact" aria-expanded="false">
+          <span data-icon="bulb"></span>
+          <span class="hide-xs">Science Fact</span>
+        </button>
+        <div id="fact-card" class="fact-popover hidden">
+          <div class="fact-popover-head">
             <span data-icon="bulb"></span>
-            <span id="complete-fact"></span>
+            <strong>Garden Fact</strong>
+            <button id="btn-tip-close" class="tip-close-x" aria-label="Hide Fact">✖</button>
           </div>
-          <div id="complete-unlock" class="celebrate-unlock hidden"></div>
-          <div class="celebrate-score-pill">
-            <span data-icon="trophy"></span>
-            <span>Points Earned</span>
-            <strong id="complete-points">+300</strong>
+          <p id="fact-text"></p>
+        </div>
+      </div>
+
+      <!-- Dynamic Bottom Action Workbench -->
+      <div id="action-dock" class="action-dock"></div>
+    </section>
+
+    <!-- ───────── LEVEL SELECTION MODAL: GARDEN ADVENTURE MAP ───────── -->
+    <div id="modal-levels" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+      aria-labelledby="levels-heading">
+      <div class="modal-card modal-map">
+        <div class="modal-header">
+          <div class="modal-title-stack">
+            <span class="modal-kicker">5 Chapters • 15 Interactive Levels</span>
+            <h2 id="levels-heading">Magical Garden Trail</h2>
           </div>
-          <div class="modal-footer celebrate-actions">
-            <button id="btn-complete-replay" class="btn-botanic btn-cerulean">Replay</button>
-            <button id="btn-complete-levels" class="btn-botanic btn-marigold">Garden Map</button>
-            <button id="btn-complete-next" class="btn-botanic btn-emerald">Next Level →</button>
+          <div class="modal-header-actions">
+            <button id="btn-unlock-all" class="btn-botanic btn-sm btn-lavender">Unlock All Levels</button>
+            <button id="btn-back-levels" class="btn-botanic btn-sm btn-parchment" aria-label="Back">← Back</button>
+            <button id="btn-close-levels" class="btn-botanic btn-icon-sq btn-coral" aria-label="Close">✖</button>
           </div>
+        </div>
+
+        <div id="decorations-bar" class="decorations-strip"></div>
+        <div id="levels-grid" class="chapters-container"></div>
+      </div>
+    </div>
+
+    <!-- ───────── HOW TO PLAY MODAL: FIELD GUIDE ───────── -->
+    <div id="modal-howto" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="howto-heading">
+      <div class="modal-card modal-guide">
+        <div class="modal-header">
+          <div class="modal-title-stack">
+            <span class="modal-kicker">Quick Explorer Guide</span>
+            <h2 id="howto-heading">How to Play</h2>
+          </div>
+          <div class="modal-header-actions">
+            <button id="btn-back-howto" class="btn-botanic btn-sm btn-parchment" aria-label="Back">← Back</button>
+            <button id="btn-close-howto" class="btn-botanic btn-icon-sq btn-coral" aria-label="Close">✖</button>
+          </div>
+        </div>
+
+        <div class="guide-grid">
+          <div class="guide-card">
+            <div class="guide-icon-box box-amber" data-icon="shovel"></div>
+            <h3>1. Plant &amp; Discover</h3>
+            <p>Inspect real seeds, dig cozy soil holes with the 3D shovel, plant the seed, and tuck it under soft earth.
+            </p>
+          </div>
+          <div class="guide-card">
+            <div class="guide-icon-box box-sky" data-icon="water"></div>
+            <h3>2. Water, Air &amp; Warmth</h3>
+            <p>Pour water to the green zone, clear shade clouds, aim the Sun Dial, and see seeds germinate in the dark
+              with water, air &amp; warmth!</p>
+          </div>
+          <div class="guide-card">
+            <div class="guide-icon-box box-green" data-icon="roots"></div>
+            <h3>3. Watch 3D Growth</h3>
+            <p>Open <em>Root View</em> to watch underground roots spread, scrub the time-lapse slider, unfold leaves,
+              and conduct the blooming flower!</p>
+          </div>
+          <div class="guide-card">
+            <div class="guide-icon-box box-rose" data-icon="cycle"></div>
+            <h3>4. Master the Cycle</h3>
+            <p>Drag-and-drop or tap-to-place all 6 illustrated stage cards in order to earn stars and unlock garden
+              decorations!</p>
+          </div>
+        </div>
+
+        <div class="guide-tip-bar">
+          <span data-icon="sun"></span>
+          <span>Drag anywhere on the sky or grass to gently orbit the 3D garden camera. Scroll to zoom!</span>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-howto-play" class="btn-botanic btn-emerald">Start Gardening!</button>
         </div>
       </div>
     </div>
 
-    <script type="module" src="/src/main.js"></script>
-  </body>
+    <!-- ───────── PAUSE MODAL ───────── -->
+    <div id="modal-pause" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
+      <div class="modal-card modal-compact">
+        <div class="pause-emblem" data-icon="leaf"></div>
+        <h2 id="pause-heading">Garden Paused</h2>
+        <p class="modal-sub">Take a breather — your butterflies and plant are waiting right here.</p>
+        <div class="pause-buttons">
+          <button id="btn-resume" class="btn-botanic btn-emerald">Resume Playing</button>
+          <button id="btn-restart-level" class="btn-botanic btn-cerulean">Restart Level</button>
+          <button id="btn-pause-levels" class="btn-botanic btn-marigold">Garden Map (15)</button>
+          <button id="btn-pause-home" class="btn-botanic btn-parchment">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────── LEVEL COMPLETE CELEBRATION MODAL ───────── -->
+    <div id="modal-complete" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+      aria-labelledby="complete-heading">
+      <div class="modal-card modal-celebrate">
+        <div class="celebrate-ribbon">Level Complete!</div>
+        <div class="celebrate-stars" id="complete-stars"></div>
+        <h2 id="complete-heading">Wonderful Gardening!</h2>
+        <p id="complete-message" class="celebrate-msg">Your plant is growing!</p>
+        <div class="celebrate-fact-box">
+          <span data-icon="bulb"></span>
+          <span id="complete-fact"></span>
+        </div>
+        <div id="complete-unlock" class="celebrate-unlock hidden"></div>
+        <div class="celebrate-score-pill">
+          <span data-icon="trophy"></span>
+          <span>Points Earned</span>
+          <strong id="complete-points">+300</strong>
+        </div>
+        <div class="modal-footer celebrate-actions">
+          <button id="btn-complete-replay" class="btn-botanic btn-cerulean">Replay</button>
+          <button id="btn-complete-levels" class="btn-botanic btn-marigold">Garden Map</button>
+          <button id="btn-complete-next" class="btn-botanic btn-emerald">Next Level →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
 </html>
