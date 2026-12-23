@@ -8,6 +8,7 @@ import { LEVELS, CHAPTERS, LIFE_CYCLE_STAGES, DECORATION_UNLOCKS } from '../data
 import { getStageSVG } from '../ui/cardIllustrations.js';
 import { ConfettiCelebration } from '../ui/confetti.js';
 import { iconMarkup } from '../ui/icons.js';
+import { IntelliCompanion } from '../ui/intelliCompanion.js';
 
 const STORAGE_KEY = 'mpj_save_v1';
 const RING_CIRCUMFERENCE = 94.25;
@@ -63,6 +64,11 @@ export class GameApp {
     this.dndSelected = null;
 
     this._hydrateIcons();
+    this.intelli = new IntelliCompanion({
+      sound: this.sound,
+      getScreen: () => this.screen,
+    });
+    this.intelli.setMainMode('menu');
     this._bindDOM();
     this._syncSoundIcons();
     try {
@@ -136,14 +142,14 @@ export class GameApp {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.06;
+    this.renderer.toneMappingExposure = 1.04;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 140);
+    this.camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 160);
     this.cameraRig = new CameraRig(this.camera, this.canvas);
 
-    this.world = new GardenWorld(this.scene);
+    this.world = new GardenWorld(this.scene, this.renderer);
     this.plant = new PlantSystem(this.scene, this.world.soilSurfaceY);
     this.props = new InteractiveProps(this.scene, this.world.soilSurfaceY);
 
@@ -286,7 +292,8 @@ export class GameApp {
 
     ['menu-sound-btn', 'hud-sound-btn'].forEach((id) => {
       document.getElementById(id).addEventListener('click', () => {
-        this.sound.toggle();
+        const enabled = this.sound.toggle();
+        this.intelli?.syncMute(enabled);
         this._syncSoundIcons();
       });
     });
@@ -307,6 +314,7 @@ export class GameApp {
       this.sound.playClick();
       this.screen = 'paused';
       this.sound.stopWaterLoop();
+      this.intelli?.pause();
       this._showModal('modal-pause');
     });
     document.getElementById('btn-root-toggle').addEventListener('click', () => {
@@ -316,7 +324,7 @@ export class GameApp {
       document.getElementById('btn-root-toggle').classList.toggle('active-toggle', this.rootViewManual);
     });
 
-    document.getElementById('btn-resume').addEventListener('click', () => { this.sound.playClick(); this._hideModal('modal-pause'); this.screen = 'playing'; });
+    document.getElementById('btn-resume').addEventListener('click', () => { this.sound.playClick(); this._hideModal('modal-pause'); this.screen = 'playing'; this.intelli?.resume(); });
     document.getElementById('btn-restart-level').addEventListener('click', () => { this.sound.playClick(); this._hideModal('modal-pause'); if (this.currentLevel) this.startLevel(this.currentLevel.id); });
     document.getElementById('btn-pause-levels').addEventListener('click', () => { this.sound.playClick(); this._hideModal('modal-pause'); this.openLevelsModal('pause'); });
     document.getElementById('btn-pause-home').addEventListener('click', () => { this.sound.playClick(); this._hideModal('modal-pause'); this.goHome(); });
@@ -398,11 +406,17 @@ export class GameApp {
     el.className = `feedback-toast toast-${kind}`;
     if (this.toastTimer) clearTimeout(this.toastTimer);
     this.toastTimer = window.setTimeout(() => { el.classList.add('hidden'); }, duration);
+    if (this.screen === 'playing' && this.intelli) {
+      this.intelli.speakMessage(msg, 'main');
+    }
   }
 
-  setInstruction(stageLabel, text) {
+  setInstruction(stageLabel, text, opts = {}) {
     document.getElementById('stage-tag').textContent = stageLabel;
     document.getElementById('instruction-text').textContent = text;
+    if (this.screen === 'playing' && this.intelli) {
+      this.intelli.onInstruction(text, { autoSpeak: opts.autoSpeak !== false });
+    }
   }
 
   setFact(text) {
@@ -430,6 +444,9 @@ export class GameApp {
     this._hideToast();
     this._clearDndOverlay();
     this.sound.stopWaterLoop();
+    this.intelli?.resume();
+    this.intelli?.resetLevelSpeech();
+    this.intelli?.setMainMode('menu');
     this.growthAnim = null;
     this.screen = 'menu';
     this.currentLevel = null;
@@ -619,6 +636,9 @@ export class GameApp {
     this.growthAnim = null;
     this.activeAnatomyPins = [];
     this.sound.stopWaterLoop();
+    this.intelli?.resume();
+    this.intelli?.resetLevelSpeech();
+    this.intelli?.setMainMode('playing');
 
     ['modal-levels', 'modal-howto', 'modal-pause', 'modal-complete'].forEach((id) => this._hideModal(id));
     document.getElementById('cursor-tooltip').classList.add('hidden');
@@ -698,7 +718,7 @@ export class GameApp {
     const render = () => {
       const q = questions[idx];
       const letters = ['A', 'B', 'C', 'D'];
-      this.setInstruction(`MCQ ${idx + 1} / ${questions.length}`, 'Choose the best answer!');
+      this.setInstruction(`MCQ ${idx + 1} / ${questions.length}`, 'Choose the best answer!', { autoSpeak: false });
       const dock = document.getElementById('action-dock');
       dock.innerHTML = `
         <div class="dock-panel dock-wide">
@@ -715,6 +735,14 @@ export class GameApp {
             </div>
           </div>
         </div>`;
+
+      const qEl = dock.querySelector('.mcq-question');
+      const optionsSpeech = q.options.map((o, i) => `${letters[i]}: ${o.label}`).join('. ');
+      this.intelli?.onQuestion(qEl, {
+        displayText: q.question,
+        spokenText: `${q.question} Options are: ${optionsSpeech}.`,
+        autoSpeak: true,
+      });
 
       dock.querySelectorAll('.mcq-option').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -981,7 +1009,7 @@ export class GameApp {
         this.plant.setProgress(s.preview);
         this.setRootView(s.preview < 0.35);
       }
-      this.setInstruction(`Fill Blank ${idx + 1} / ${sentences.length}`, 'Tap the missing word that completes the sentence!');
+      this.setInstruction(`Fill Blank ${idx + 1} / ${sentences.length}`, 'Tap the missing word that completes the sentence!', { autoSpeak: false });
       const dock = document.getElementById('action-dock');
       dock.innerHTML = `
         <div class="dock-panel dock-wide">
@@ -994,6 +1022,13 @@ export class GameApp {
               .join('')}
           </div>
         </div>`;
+
+      const blankEl = dock.querySelector('.blank-sentence');
+      this.intelli?.onQuestion(blankEl, {
+        displayText: `${s.before} blank ${s.after}`,
+        spokenText: `Fill in the blank: ${s.before} blank ${s.after}. Word choices are: ${s.choices.join(', ')}.`,
+        autoSpeak: true,
+      });
 
       dock.querySelectorAll('[data-word]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1597,5 +1632,7 @@ export class GameApp {
 
     document.getElementById('btn-complete-next').textContent = this.currentLevel.id < LEVELS.length ? 'Next Level →' : 'Finish!';
     this._showModal('modal-complete');
+    const cheerHeading = this.currentLevel.isFinale ? 'You are a Plant Expert!' : starsEarned === 3 ? 'Wonderful Gardening!' : 'Great Job!';
+    this.intelli?.speakMessage(`${cheerHeading} ${this.currentLevel.rewardMsg}`, 'main');
   }
 }

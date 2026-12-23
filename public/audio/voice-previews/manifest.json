@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ana-cartoon",
+    "label": "Ana — Cute Cartoon Girl",
+    "voice": "en-US-AnaNeural",
+    "prosody": {
+      "rate": "-2%",
+      "pitch": "+2Hz"
+    },
+    "desc": "Playful animated little cartoon girl (cute & adorable, soft natural US accent)",
+    "url": "/audio/voice-previews/ana-cartoon.mp3",
+    "bytes": 108432
+  },
+  {
+    "id": "ana-sparkly",
+    "label": "Ana — Sparkly Animated",
+    "voice": "en-US-AnaNeural",
+    "prosody": {
+      "rate": "+2%",
+      "pitch": "+8Hz"
+    },
+    "desc": "Brighter, slightly higher-pitched cartoon girl full of excitement!",
+    "url": "/audio/voice-previews/ana-sparkly.mp3",
+    "bytes": 104256
+  },
+  {
+    "id": "neerja-expr-cute",
+    "label": "Neerja Expressive — Cute Indian Girl",
+    "voice": "en-IN-NeerjaExpressiveNeural",
+    "prosody": {
+      "rate": "-2%",
+      "pitch": "+18Hz"
+    },
+    "desc": "Expressive gentle Indian English accent tuned to a sweet youthful cartoon girl!",
+    "url": "/audio/voice-previews/neerja-expr-cute.mp3",
+    "bytes": 109440
+  },
+  {
+    "id": "neerja-expr-soft",
+    "label": "Neerja Expressive — Warm Young Teacher",
+    "voice": "en-IN-NeerjaExpressiveNeural",
+    "prosody": {
+      "rate": "-4%",
+      "pitch": "+8Hz"
+    },
+    "desc": "Soft, sweet, friendly young Indian English storyteller voice (very natural!)",
+    "url": "/audio/voice-previews/neerja-expr-soft.mp3",
+    "bytes": 111744
+  },
+  {
+    "id": "neerja-playful",
+    "label": "Neerja — Playful Bright Indian Girl",
+    "voice": "en-IN-NeerjaNeural",
+    "prosody": {
+      "rate": "+0%",
+      "pitch": "+22Hz"
+    },
+    "desc": "Clear gentle Indian English accent lifted into a playful cute girl pitch!",
+    "url": "/audio/voice-previews/neerja-playful.mp3",
+    "bytes": 107280
+  },
+  {
+    "id": "emma-cheerful",
+    "label": "Emma — Cheerful Animated Friend",
+    "voice": "en-US-EmmaMultilingualNeural",
+    "prosody": {
+      "rate": "-2%",
+      "pitch": "+16Hz"
+    },
+    "desc": "Cheerful, crystal-clear multilingual neural voice with gentle playful lift!",
+    "url": "/audio/voice-previews/emma-cheerful.mp3",
+    "bytes": 75600
+  }
+]

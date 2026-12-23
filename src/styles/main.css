@@ -1482,3 +1482,517 @@ body,
   .btn-botanic { font-size: 0.88rem; padding: 0.5rem 0.92rem; }
   .btn-hero-play { font-size: 1.12rem; padding: 0.72rem 1.75rem; }
 }
+
+/* ───────── INTELLI AI LEARNING COMPANION ───────── */
+.intelli-main-dock {
+  position: fixed;
+  right: 12px;
+  bottom: 10px;
+  z-index: 26;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.intelli-main-dock.in-menu {
+  right: 20px;
+  bottom: 16px;
+}
+
+.intelli-main-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  position: relative;
+  outline: none;
+  transition: transform 0.16s cubic-bezier(0.3, 1.5, 0.5, 1);
+  animation: intelliFloat 3.6s ease-in-out infinite;
+}
+.intelli-main-btn:hover { transform: scale(1.06); }
+.intelli-main-btn:focus-visible { filter: drop-shadow(0 0 10px #fde047); }
+
+.intelli-name-pill {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  background: linear-gradient(180deg, #1d4ed8, #1e3a8a);
+  border: 1.5px solid #fde047;
+  border-radius: 999px;
+  padding: 0.08rem 0.52rem;
+  box-shadow: 0 3px 10px rgba(30, 58, 138, 0.35);
+  line-height: 1.25;
+}
+
+/* Shared avatar rig */
+.intelli-rig {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+.intelli-rig.rig-full {
+  width: 102px;
+  aspect-ratio: 410 / 557;
+}
+.intelli-main-dock.in-menu .intelli-rig.rig-full {
+  width: 118px;
+}
+.intelli-rig.rig-bust {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 410 / 479;
+}
+
+.intelli-body-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: center bottom;
+}
+
+.intelli-sprite {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(15, 35, 68, 0.28));
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Pixel-aligned gentle eyelid blink overlays matching Intelli's exact eyes */
+.intelli-eyelid {
+  position: absolute;
+  border-radius: 50% 50% 42% 42%;
+  background: linear-gradient(180deg, #f4ece3 0%, #f9f4ed 86%, #d9cfc4 100%);
+  border-bottom: 2px solid #1e2433;
+  transform: rotate(-10deg) scaleY(0);
+  transform-origin: center top;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.08s ease, opacity 0.06s ease;
+}
+.intelli-rig.is-blinking .intelli-eyelid {
+  transform: rotate(-10deg) scaleY(1);
+  opacity: 1;
+}
+
+/* Subtle pulsing glow aligned over Intelli's golden "360" chest badge */
+.intelli-core-glow {
+  position: absolute;
+  width: 30%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 232, 120, 0.65) 0%, rgba(255, 190, 40, 0.28) 52%, rgba(255, 190, 40, 0) 78%);
+  opacity: 0.22;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+/* Soft circular speaking halo behind Intelli */
+.intelli-aura {
+  position: absolute;
+  inset: -10%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 102, 0.52) 0%, rgba(56, 189, 248, 0.28) 48%, rgba(56, 189, 248, 0) 74%);
+  opacity: 0;
+  transform: scale(0.85);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+/* Floating speaking soundwave arcs beside Intelli */
+.intelli-soundwaves {
+  position: absolute;
+  top: 24%;
+  left: -10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.intelli-soundwaves i {
+  display: block;
+  width: 8px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #38bdf8);
+  box-shadow: 0 0 6px rgba(253, 224, 71, 0.85);
+}
+
+/* Inline clickable Intelli buttons beside instruction bar & every question */
+.intelli-inline-btn {
+  appearance: none;
+  border: 2px solid #fde047;
+  background: radial-gradient(circle at 50% 45%, #eff6ff 0%, #dbeafe 68%, #93c5fd 100%);
+  border-radius: 50%;
+  padding: 2px;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: visible;
+  box-shadow: 0 3px 0 #1d4ed8, 0 6px 14px rgba(30, 58, 138, 0.24);
+  transition: transform 0.15s cubic-bezier(0.3, 1.5, 0.5, 1), box-shadow 0.15s ease;
+}
+.intelli-inline-btn .intelli-sprite {
+  filter: none;
+  border-radius: 50%;
+}
+.intelli-inline-btn .intelli-eyelid {
+  border-bottom-width: 1.5px;
+}
+.intelli-inline-btn .intelli-soundwaves {
+  left: auto;
+  right: -9px;
+  top: 22%;
+}
+.intelli-inline-btn .intelli-soundwaves i {
+  width: 6px;
+  height: 2.5px;
+}
+.intelli-inline-btn:hover {
+  transform: translateY(-2px) scale(1.08);
+  box-shadow: 0 4px 0 #1d4ed8, 0 8px 18px rgba(37, 99, 235, 0.34);
+}
+.intelli-inline-btn:active {
+  transform: translateY(2px) scale(0.95);
+}
+
+/* Flex wrapper placing Intelli neatly to the right of every question text */
+.intelli-question-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  max-width: 100%;
+  flex-wrap: nowrap;
+}
+.intelli-question-row .mcq-question,
+.intelli-question-row .blank-sentence {
+  text-align: center;
+  flex: 0 1 auto;
+}
+
+/* Active Speaking Animations */
+.is-speaking .intelli-aura {
+  opacity: 1;
+  animation: intelliAuraPulse 1.15s ease-in-out infinite;
+}
+.is-speaking .intelli-core-glow {
+  opacity: 0.95;
+  animation: intelliCorePulse 0.72s ease-in-out infinite;
+}
+.is-speaking .intelli-body-wrap {
+  animation: intelliTalkBob 0.52s ease-in-out infinite;
+}
+.is-speaking .intelli-soundwaves {
+  opacity: 1;
+}
+.is-speaking .intelli-soundwaves i:nth-child(1) { animation: intelliWave 0.65s ease-in-out infinite; }
+.is-speaking .intelli-soundwaves i:nth-child(2) { animation: intelliWave 0.65s ease-in-out 0.14s infinite; }
+.is-speaking .intelli-soundwaves i:nth-child(3) { animation: intelliWave 0.65s ease-in-out 0.28s infinite; }
+
+.intelli-inline-btn.is-speaking {
+  border-color: #f59e0b;
+  box-shadow: 0 3px 0 #1d4ed8, 0 0 0 5px rgba(253, 224, 71, 0.52), 0 8px 20px rgba(245, 158, 11, 0.35);
+}
+
+/* Playful click pop animation */
+.intelli-pop .intelli-body-wrap {
+  animation: intelliPopBounce 0.34s cubic-bezier(0.2, 1.65, 0.4, 1) !important;
+}
+
+/* Subtle right spacing on mid-size screens so bottom-right Intelli never covers dock buttons */
+@media (min-width: 761px) and (max-width: 1240px) {
+  .intelli-rig.rig-full { width: 82px; }
+  .action-dock { padding-right: 92px; }
+}
+
+@media (max-width: 760px) {
+  .intelli-main-dock,
+  .intelli-main-dock.in-menu {
+    right: 6px;
+    bottom: 6px;
+  }
+  .intelli-rig.rig-full,
+  .intelli-main-dock.in-menu .intelli-rig.rig-full {
+    width: 60px;
+  }
+  .intelli-name-pill {
+    font-size: 0.6rem;
+    padding: 0.04rem 0.38rem;
+  }
+  .intelli-inline-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .action-dock {
+    padding-right: 64px;
+  }
+}
+
+@keyframes intelliFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes intelliTalkBob {
+  0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  30% { transform: translateY(-2.5px) scale(1.03, 0.985) rotate(-1.6deg); }
+  70% { transform: translateY(-1px) scale(0.99, 1.03) rotate(1.6deg); }
+}
+@keyframes intelliCorePulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.55; }
+  50% { transform: translate(-50%, -50%) scale(1.42); opacity: 1; }
+}
+@keyframes intelliAuraPulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.45; }
+  50% { transform: scale(1.12); opacity: 0.9; }
+}
+@keyframes intelliWave {
+  0%, 100% { transform: scaleX(0.55); opacity: 0.5; }
+  50% { transform: scaleX(1.25); opacity: 1; }
+}
+@keyframes intelliPopBounce {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.16, 0.88); }
+  68% { transform: scale(0.94, 1.08); }
+  100% { transform: scale(1); }
+}
+
+/* ───────── INTELLI VOICE STUDIO PREVIEW MODAL ───────── */
+.intelli-dock-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  pointer-events: auto;
+}
+.intelli-voice-chip {
+  appearance: none;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #1e3a8a;
+  background: linear-gradient(180deg, #fef9c3, #fde047);
+  border: 1.5px solid #ffffff;
+  border-radius: 999px;
+  padding: 0.08rem 0.48rem;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(30, 58, 138, 0.25);
+  transition: transform 0.12s ease, filter 0.12s ease;
+  line-height: 1.25;
+}
+.intelli-voice-chip:hover {
+  transform: translateY(-1px) scale(1.06);
+  filter: brightness(1.04);
+}
+.intelli-voice-chip:active { transform: translateY(1px) scale(0.96); }
+
+.intelli-voice-backdrop { z-index: 65; }
+.intelli-voice-card {
+  width: min(95vw, 720px);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.iv-active-banner {
+  background: #eff6ff;
+  border: 2px solid #bfdbfe;
+  border-radius: 16px;
+  padding: 0.5rem 0.85rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  color: #1e3a8a;
+}
+.iv-active-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.24);
+  flex-shrink: 0;
+}
+
+.iv-tip-note {
+  background: #fef9c3;
+  border: 2px solid #fde047;
+  border-radius: 16px;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.84rem;
+  line-height: 1.38;
+  color: #713f12;
+  font-weight: 700;
+}
+.iv-tip-note code {
+  background: rgba(255, 255, 255, 0.72);
+  padding: 0.06rem 0.32rem;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+}
+
+.iv-tuning-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.iv-slider-box {
+  background: #ffffff;
+  border: 2px solid #e6dbc4;
+  border-radius: 16px;
+  padding: 0.5rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.iv-slider-box > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.iv-slider-box strong { color: #0369a1; }
+
+.iv-list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  padding: 0 0.2rem;
+}
+.iv-toggle-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.iv-voice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+.iv-voice-row {
+  background: #ffffff;
+  border: 2px solid #e6dbc4;
+  border-radius: 16px;
+  padding: 0.52rem 0.72rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.iv-voice-row.selected {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+.iv-voice-meta { min-width: 0; flex: 1; }
+.iv-voice-name {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.iv-voice-sub {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.iv-voice-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  flex-shrink: 0;
+}
+
+.iv-badge {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+}
+.iv-badge-in { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+.iv-badge-nat { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.iv-badge-rec { background: #fef08a; color: #713f12; border: 1px solid #facc15; }
+.iv-badge-std { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+.iv-empty {
+  text-align: center;
+  padding: 1rem;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .iv-tuning-grid { grid-template-columns: 1fr; }
+  .iv-voice-row { flex-direction: column; align-items: stretch; }
+  .iv-voice-actions { justify-content: flex-end; }
+  .intelli-voice-chip { font-size: 0.58rem; padding: 0.05rem 0.36rem; }
+}
+
+.iv-neural-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+.iv-neural-note {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #15803d;
+}
+.iv-neural-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  max-height: 225px;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+.iv-neural-row {
+  background: linear-gradient(180deg, #fffdf7, #f5f9ff);
+  border-color: #cbd5e1;
+}
+.iv-neural-row.selected {
+  border-color: #16a34a;
+  background: linear-gradient(180deg, #f0fdf4, #dcfce7);
+}
