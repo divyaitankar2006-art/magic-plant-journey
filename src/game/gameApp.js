@@ -96,13 +96,13 @@ export class GameApp {
         return {
           stars: parsed.stars || {},
           totalScore: parsed.totalScore || 0,
-          unlockedAll: Boolean(parsed.unlockedAll),
+          unlockedAll: true,
         };
       }
     } catch {
       // Ignore corrupt save
     }
-    return { stars: {}, totalScore: 0, unlockedAll: false };
+    return { stars: {}, totalScore: 0, unlockedAll: true };
   }
 
   _persistSave() {
@@ -124,10 +124,8 @@ export class GameApp {
     );
   }
 
-  _isLevelUnlocked(levelId) {
-    if (this.save.unlockedAll) return true;
-    if (levelId === 1) return true;
-    return (this.save.stars[levelId - 1] || 0) > 0;
+  _isLevelUnlocked() {
+    return true;
   }
 
   _initThree() {
@@ -284,10 +282,10 @@ export class GameApp {
     document.getElementById('btn-back-levels').addEventListener('click', () => { this.sound.playClick(); this._closeLevelsModal(); });
     document.getElementById('btn-unlock-all').addEventListener('click', () => {
       this.sound.playCorrect();
-      this.save.unlockedAll = !this.save.unlockedAll;
+      this.save.unlockedAll = true;
       this._persistSave();
       this.openLevelsModal(this.levelsReturnTo);
-      this.showToast(this.save.unlockedAll ? 'All 15 levels unlocked for exploring!' : 'Standard progression enabled.', 'info');
+      this.showToast('All 15 levels unlocked for exploring!', 'info');
     });
 
     ['menu-sound-btn', 'hud-sound-btn'].forEach((id) => {
@@ -485,7 +483,7 @@ export class GameApp {
 
   openLevelsModal(returnTo = 'menu') {
     this.levelsReturnTo = returnTo;
-    document.getElementById('btn-unlock-all').textContent = this.save.unlockedAll ? 'Lock Progression' : 'Unlock All Levels';
+    document.getElementById('btn-unlock-all').textContent = 'All 15 Levels Unlocked';
 
     const completed = this._completedCount();
     document.getElementById('decorations-bar').innerHTML = DECORATION_UNLOCKS.map((d) => {
