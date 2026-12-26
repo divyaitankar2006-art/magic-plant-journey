@@ -1996,3 +1996,475 @@ body,
   border-color: #16a34a;
   background: linear-gradient(180deg, #f0fdf4, #dcfce7);
 }
+
+/* ───────── FULL RESPONSIVE & TOUCH ENHANCEMENTS (DESIGN UNCHANGED) ───────── */
+html,
+body,
+#app {
+  height: 100%;
+  height: 100dvh;
+  max-width: 100vw;
+  overflow: hidden;
+  overflow-x: hidden;
+}
+
+.menu-overlay {
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-right: max(1.1rem, env(safe-area-inset-right));
+  padding-bottom: max(1.8rem, env(safe-area-inset-bottom));
+  padding-left: max(1.1rem, env(safe-area-inset-left));
+}
+.game-hud {
+  padding-top: max(0.65rem, env(safe-area-inset-top));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+  padding-bottom: max(0.7rem, env(safe-area-inset-bottom));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+}
+.intelli-main-dock {
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+}
+
+/* Native touch dragging support without page scrolling */
+.drag-label-chip,
+.cycle-card {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.touch-drag-ghost {
+  position: fixed !important;
+  z-index: 90 !important;
+  pointer-events: none !important;
+  transform: translate(-50%, -50%) scale(1.06) !important;
+  opacity: 0.94 !important;
+  box-shadow: 0 14px 32px rgba(15, 35, 68, 0.34) !important;
+}
+
+/* Ensure question & match grids never cause horizontal overflow */
+.mcq-grid,
+.match-grid,
+.pic-choice-grid,
+.cycle-slots-row,
+.cycle-bank-row,
+.guide-grid,
+.chapter-row {
+  min-width: 0;
+}
+.match-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+}
+.intelli-question-row {
+  width: 100%;
+  min-width: 0;
+}
+.intelli-question-row .mcq-question,
+.intelli-question-row .blank-sentence {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.objective-text {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.modal-card {
+  max-height: calc(100dvh - 1.5rem);
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.action-dock {
+  max-height: 54dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.iv-voice-list,
+.iv-neural-list {
+  -webkit-overflow-scrolling: touch;
+}
+.btn-botanic,
+.mcq-option,
+.match-item,
+.pic-choice-card,
+.level-tile,
+.dnd-target-slot {
+  touch-action: manipulation;
+}
+.btn-botanic {
+  white-space: normal;
+  text-align: center;
+}
+
+/* Tablet Portrait (768x1024 and similar widths) */
+@media (max-width: 920px) {
+  .chapter-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tip-corner {
+    position: relative;
+    top: auto;
+    left: auto;
+    align-self: flex-start;
+    margin-top: 0.35rem;
+    z-index: 22;
+  }
+  .fact-popover {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    width: min(86vw, 290px);
+    z-index: 30;
+  }
+  .dnd-target-slot {
+    min-width: 88px;
+    font-size: 0.8rem;
+  }
+  .modal-map {
+    width: min(96vw, 760px);
+  }
+}
+
+/* Mobile Portrait (390x844 and similar widths) */
+@media (max-width: 760px) {
+  .menu-overlay {
+    padding-bottom: max(5.2rem, calc(4.8rem + env(safe-area-inset-bottom)));
+  }
+  .menu-hero {
+    margin-top: 0;
+  }
+  .hero-crest-badge {
+    font-size: 0.76rem;
+    padding: 0.24rem 0.75rem;
+  }
+  .chapter-row {
+    grid-template-columns: 1fr;
+  }
+  .match-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+    gap: 0.38rem;
+  }
+  .match-item {
+    min-height: 44px;
+    padding: 0.3rem 0.46rem;
+    font-size: 0.76rem;
+    overflow-wrap: break-word;
+  }
+  .mcq-option {
+    min-height: 44px;
+    padding: 0.5rem 0.72rem;
+    font-size: 0.88rem;
+  }
+  .objective-ribbon {
+    max-width: 100%;
+    width: auto;
+    padding: 0.34rem 0.5rem 0.34rem 0.38rem;
+    gap: 0.45rem;
+  }
+  .objective-text {
+    font-size: 0.84rem;
+    line-height: 1.24;
+  }
+  .stage-chip {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.58rem;
+  }
+  .feedback-toast {
+    font-size: 0.84rem;
+    padding: 0.38rem 0.85rem;
+  }
+  .action-dock {
+    padding-right: 66px;
+    max-height: 50dvh;
+  }
+  .intelli-main-dock,
+  .intelli-main-dock.in-menu {
+    right: max(6px, env(safe-area-inset-right));
+    bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  .intelli-rig.rig-full,
+  .intelli-main-dock.in-menu .intelli-rig.rig-full {
+    width: 58px;
+  }
+  .intelli-inline-btn {
+    width: 38px;
+    height: 38px;
+  }
+  .modal-card {
+    width: calc(100vw - 1.2rem);
+    max-height: calc(100dvh - 1.2rem);
+    padding: 1.05rem 1rem;
+    border-radius: 24px;
+  }
+  .modal-header h2,
+  .modal-card h2 {
+    font-size: 1.38rem;
+  }
+  .guide-tip-bar {
+    border-radius: 16px;
+    text-align: center;
+    font-size: 0.8rem;
+  }
+  .celebrate-stars .ui-svg {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* Small Mobile Portrait (320x568 and narrow phones) */
+@media (max-width: 420px) {
+  .menu-overlay {
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+    padding-bottom: max(5rem, calc(4.6rem + env(safe-area-inset-bottom)));
+  }
+  .title-top {
+    font-size: 1.75rem;
+  }
+  .title-main {
+    font-size: 2.1rem;
+  }
+  .hero-crest-badge {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.6rem;
+    gap: 0.28rem;
+  }
+  .btn-botanic {
+    font-size: 0.82rem;
+    padding: 0.44rem 0.78rem;
+  }
+  .btn-sm {
+    font-size: 0.78rem;
+    padding: 0.36rem 0.68rem;
+  }
+  .btn-hero-play {
+    font-size: 1.04rem;
+    padding: 0.66rem 1.4rem;
+  }
+  .btn-icon-sq {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+  .btn-circle {
+    width: 44px;
+    height: 44px;
+  }
+  .crest-pill {
+    font-size: 0.8rem;
+    padding: 0.28rem 0.58rem;
+  }
+  .game-hud {
+    padding-left: 0.45rem;
+    padding-right: 0.45rem;
+    padding-top: max(0.45rem, env(safe-area-inset-top));
+    padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+  }
+  .level-banner-card {
+    padding: 0.26rem 0.62rem 0.26rem 0.36rem;
+    gap: 0.45rem;
+    border-radius: 16px;
+  }
+  .ring-wrap,
+  .ring-svg {
+    width: 32px;
+    height: 32px;
+  }
+  .ring-num {
+    font-size: 0.8rem;
+  }
+  .hud-level-title {
+    font-size: 0.84rem;
+  }
+  .chapter-mini-chip {
+    font-size: 0.62rem;
+    padding: 0.06rem 0.38rem;
+  }
+  .objective-ribbon {
+    padding: 0.28rem 0.42rem 0.28rem 0.32rem;
+    gap: 0.36rem;
+    margin-top: 0.35rem;
+  }
+  .objective-text {
+    font-size: 0.78rem;
+  }
+  .stage-chip {
+    font-size: 0.66rem;
+    padding: 0.16rem 0.46rem;
+  }
+  .intelli-inline-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .intelli-rig.rig-full,
+  .intelli-main-dock.in-menu .intelli-rig.rig-full {
+    width: 50px;
+  }
+  .action-dock {
+    padding-right: 54px;
+    max-height: 52dvh;
+  }
+  .dock-panel {
+    padding: 0.44rem 0.48rem;
+    gap: 0.36rem;
+    border-radius: 18px;
+  }
+  .dock-panel.dock-wide {
+    padding: 0.46rem 0.44rem;
+  }
+  .mcq-question,
+  .blank-sentence {
+    font-size: 0.86rem;
+  }
+  .mcq-option {
+    font-size: 0.8rem;
+    padding: 0.42rem 0.56rem;
+    min-height: 40px;
+    border-radius: 12px;
+  }
+  .mcq-letter {
+    width: 22px;
+    height: 22px;
+    font-size: 0.72rem;
+  }
+  .match-item {
+    font-size: 0.7rem;
+    padding: 0.24rem 0.34rem;
+    min-height: 38px;
+    gap: 0.28rem;
+  }
+  .match-thumb {
+    width: 24px;
+    height: 22px;
+  }
+  .match-thumb .card-svg {
+    width: 24px;
+    height: 22px;
+  }
+  .cycle-slot {
+    min-height: 62px;
+    border-radius: 12px;
+    padding: 0.18rem;
+  }
+  .cycle-card {
+    padding: 0.18rem 0.18rem 0.24rem;
+    border-radius: 11px;
+  }
+  .card-svg {
+    max-height: 34px;
+  }
+  .card-title {
+    font-size: 0.6rem;
+  }
+  .dnd-target-slot {
+    min-width: 68px;
+    font-size: 0.68rem;
+    padding: 0.22rem 0.38rem;
+    border-radius: 10px;
+  }
+  .drag-label-chip {
+    font-size: 0.8rem;
+    padding: 0.36rem 0.74rem;
+  }
+  .modal-card {
+    width: calc(100vw - 0.75rem);
+    padding: 0.85rem 0.75rem;
+    border-radius: 20px;
+  }
+  .modal-header h2,
+  .modal-card h2 {
+    font-size: 1.2rem;
+  }
+}
+
+/* Mobile Landscape (e.g. 844x390, 667x375, 568x320) */
+@media (max-height: 520px) and (orientation: landscape) {
+  .menu-overlay {
+    padding: 0.55rem 0.95rem 0.8rem;
+  }
+  .menu-hero {
+    margin-top: 0;
+  }
+  .title-top {
+    font-size: clamp(1.3rem, 6.2vh, 2.1rem);
+  }
+  .title-main {
+    font-size: clamp(1.55rem, 7.6vh, 2.55rem);
+  }
+  .hero-crest-badge {
+    font-size: 0.72rem;
+    padding: 0.18rem 0.65rem;
+    margin-bottom: 0.25rem;
+  }
+  .vine-svg {
+    display: none;
+  }
+  .menu-actions {
+    gap: 0.45rem;
+  }
+  .btn-hero-play {
+    font-size: 1rem;
+    padding: 0.52rem 1.45rem;
+  }
+  .hud-top {
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+  }
+  .hud-center {
+    order: 0;
+    flex: 1 1 auto;
+  }
+  .level-banner-card {
+    padding: 0.22rem 0.68rem 0.22rem 0.35rem;
+  }
+  .ring-wrap,
+  .ring-svg {
+    width: 30px;
+    height: 30px;
+  }
+  .hud-level-title {
+    font-size: 0.82rem;
+  }
+  .objective-ribbon {
+    margin-top: 0.28rem;
+    padding: 0.22rem 0.46rem 0.22rem 0.32rem;
+  }
+  .objective-text {
+    font-size: 0.78rem;
+  }
+  .tip-corner {
+    position: fixed;
+    top: 4.5rem;
+    left: 0.6rem;
+    margin-top: 0;
+  }
+  .action-dock {
+    max-height: 44dvh;
+    padding-right: 68px;
+  }
+  .dock-panel {
+    padding: 0.38rem 0.58rem;
+    gap: 0.36rem;
+  }
+  .cycle-slots-row,
+  .cycle-bank-row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.28rem;
+  }
+  .cycle-slot {
+    min-height: 54px;
+  }
+  .card-svg {
+    max-height: 28px;
+  }
+  .intelli-rig.rig-full,
+  .intelli-main-dock.in-menu .intelli-rig.rig-full {
+    width: 56px;
+  }
+  .intelli-inline-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .modal-card {
+    max-height: calc(100dvh - 0.8rem);
+    padding: 0.8rem 1rem;
+  }
+}

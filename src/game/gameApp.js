@@ -135,8 +135,11 @@ export class GameApp {
       antialias: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    const initW = document.documentElement.clientWidth || window.innerWidth;
+    const initH = document.documentElement.clientHeight || window.innerHeight;
+    const isMobileGPU = Math.min(initW, initH) <= 820;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileGPU ? 1.5 : 2));
+    this.renderer.setSize(initW, initH);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -144,8 +147,9 @@ export class GameApp {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 160);
+    this.camera = new THREE.PerspectiveCamera(44, initW / Math.max(1, initH), 0.1, 160);
     this.cameraRig = new CameraRig(this.camera, this.canvas);
+    this.cameraRig.setViewportAspect(initW / Math.max(1, initH));
 
     this.world = new GardenWorld(this.scene, this.renderer);
     this.plant = new PlantSystem(this.scene, this.world.soilSurfaceY);
@@ -162,16 +166,22 @@ export class GameApp {
     this.elapsed = 0;
 
     window.addEventListener('resize', () => this._onResize());
+    window.addEventListener('orientationchange', () => window.setTimeout(() => this._onResize(), 120));
+    window.visualViewport?.addEventListener('resize', () => this._onResize());
   }
 
   _onResize() {
     if (!this.webglReady) return;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    this.camera.aspect = w / h;
+    const w = document.documentElement.clientWidth || window.innerWidth;
+    const h = Math.max(1, document.documentElement.clientHeight || window.innerHeight);
+    const aspect = w / h;
+    const isMobileGPU = Math.min(w, h) <= 820;
+    this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
+    this.cameraRig?.setViewportAspect(aspect);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileGPU ? 1.5 : 2));
     this.renderer.setSize(w, h);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this._updateDndSlotPositions();
   }
 
   start() {
@@ -544,6 +554,11 @@ export class GameApp {
   }
 
   _onCanvasHover(e) {
+    // Do not show sticky hover tooltips on touchscreens or styluses
+    if (e.pointerType && e.pointerType !== 'mouse') {
+      document.getElementById('cursor-tooltip').classList.add('hidden');
+      return;
+    }
     if (this.screen !== 'playing') {
       document.getElementById('cursor-tooltip').classList.add('hidden');
       return;
@@ -871,6 +886,92 @@ export class GameApp {
     render();
   }
 
+  /** Pointer/touch drag-and-drop with floating ghost clone (fixes drag on iOS/Android/tablets!) */
+  _attachTouchDrag(el, { payloadId, slotSelector, slotAttr, isSlotFilled, onDrop }) {
+    let startX = 0;
+    let startY = 0;
+    let dragging = false;
+    let ghost = null;
+    let hoveredSlot = null;
+    let activePointerId = null;
+
+    const clearHover = () => {
+      if (hoveredSlot) {
+        hoveredSlot.classList.remove('slot-hover');
+        hoveredSlot = null;
+      }
+    };
+
+    const cleanup = () => {
+      clearHover();
+      if (ghost) {
+        ghost.remove();
+        ghost = null;
+      }
+      el.classList.remove('dragging');
+      dragging = false;
+      activePointerId = null;
+    };
+
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return; // Desktop mouse uses native HTML5 drag + click
+      startX = e.clientX;
+      startY = e.clientY;
+      activePointerId = e.pointerId;
+      dragging = false;
+      try { el.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    });
+
+    el.addEventListener('pointermove', (e) => {
+      if (activePointerId !== e.pointerId) return;
+      const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+      if (!dragging && dist >= 8) {
+        dragging = true;
+        this.sound.playCardPickup();
+        el.classList.add('dragging');
+        ghost = el.cloneNode(true);
+        ghost.classList.remove('dragging', 'selected');
+        ghost.classList.add('touch-drag-ghost');
+        const r = el.getBoundingClientRect();
+        ghost.style.width = `${Math.max(r.width, 64)}px`;
+        ghost.style.left = `${e.clientX}px`;
+        ghost.style.top = `${e.clientY}px`;
+        document.body.appendChild(ghost);
+      }
+      if (!dragging || !ghost) return;
+      e.preventDefault();
+      ghost.style.left = `${e.clientX}px`;
+      ghost.style.top = `${e.clientY}px`;
+
+      const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest(slotSelector);
+      const valid = hit && !isSlotFilled(hit.getAttribute(slotAttr)) ? hit : null;
+      if (valid !== hoveredSlot) {
+        clearHover();
+        hoveredSlot = valid;
+        hoveredSlot?.classList.add('slot-hover');
+      }
+    });
+
+    const finish = (e) => {
+      if (activePointerId !== e.pointerId) return;
+      if (dragging) {
+        const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest(slotSelector);
+        const slotKey = hit?.getAttribute(slotAttr);
+        cleanup();
+        // Suppress trailing synthetic click after a touch drag
+        el.dataset.skipNextClick = '1';
+        window.setTimeout(() => { delete el.dataset.skipNextClick; }, 220);
+        if (hit && slotKey !== null && slotKey !== undefined && !isSlotFilled(slotKey)) {
+          onDrop(payloadId, slotKey, hit);
+        }
+      } else {
+        cleanup();
+      }
+    };
+    el.addEventListener('pointerup', finish);
+    el.addEventListener('pointercancel', cleanup);
+  }
+
   // ───────── ACTIVITY 3: DRAG AND DROP 3D PLANT PARTS (LEVEL 6) ─────────
   _startDragDropParts(lvl) {
     this.currentPhase = 'drag_drop_parts';
@@ -921,9 +1022,17 @@ export class GameApp {
         e.dataTransfer?.setData('text/plain', id);
       });
       chip.addEventListener('click', () => {
+        if (chip.dataset.skipNextClick) { delete chip.dataset.skipNextClick; return; }
         this.sound.playCardPickup();
         this.dndSelected = this.dndSelected === id ? null : id;
         this._renderDndPartsUI();
+      });
+      this._attachTouchDrag(chip, {
+        payloadId: id,
+        slotSelector: '.dnd-target-slot',
+        slotAttr: 'data-drop-part',
+        isSlotFilled: (key) => Boolean(this.dndPlaced[key]),
+        onDrop: (dragId, targetId, slotEl) => this._tryDropPart(dragId, targetId, slotEl),
       });
     });
 
@@ -982,15 +1091,26 @@ export class GameApp {
     if (!this.dndSlots.length || this.screen !== 'playing' || !this.webglReady) return;
     const wrap = document.getElementById('dnd-3d-overlay');
     const rect = this.canvas.getBoundingClientRect();
-    const offsets = { flower: [110, -8], leaves: [-115, -6], stem: [108, 6], roots: [-110, 12] };
+    const compact = rect.width < 520;
+    const xOff = Math.min(110, Math.max(58, rect.width * (compact ? 0.24 : 0.16)));
+    const offsets = { flower: [xOff, -8], leaves: [-xOff, -6], stem: [xOff, 6], roots: [-xOff, 12] };
+
+    // Dynamically keep slots strictly between top instruction ribbon and bottom dock
+    const ribbonRect = document.getElementById('instruction-banner')?.getBoundingClientRect();
+    const dockRect = document.getElementById('action-dock')?.getBoundingClientRect();
+    const minY = Math.max(120, (ribbonRect?.bottom || 130) + 28);
+    const maxY = Math.min(rect.height - 96, (dockRect?.top || rect.height - 120) - 26);
+    const safeMinX = compact ? 52 : 72;
+    const safeMaxX = rect.width - safeMinX;
+
     this.dndSlots.forEach((s, idx) => {
       const el = wrap.children[idx];
       if (!el) return;
       const wp = this.plant.getAnatomyWorldPosition(s.id).clone();
       wp.project(this.camera);
       const [ox, oy] = offsets[s.id] || [0, 0];
-      const x = THREE.MathUtils.clamp((wp.x * 0.5 + 0.5) * rect.width + ox, 72, rect.width - 72);
-      const y = THREE.MathUtils.clamp((-wp.y * 0.5 + 0.5) * rect.height + oy, 155, rect.height - 125);
+      const x = THREE.MathUtils.clamp((wp.x * 0.5 + 0.5) * rect.width + ox, safeMinX, safeMaxX);
+      const y = THREE.MathUtils.clamp((-wp.y * 0.5 + 0.5) * rect.height + oy, minY, Math.max(minY + 10, maxY));
       el.style.left = `${x}px`;
       el.style.top = `${y}px`;
     });
@@ -1504,7 +1624,19 @@ export class GameApp {
       const id = card.getAttribute('data-card');
       card.addEventListener('dragstart', (e) => { this.sound.playCardPickup(); this.selectedCardId = id; card.classList.add('dragging'); e.dataTransfer?.setData('text/plain', id); });
       card.addEventListener('dragend', () => card.classList.remove('dragging'));
-      card.addEventListener('click', () => { this.sound.playCardPickup(); this.selectedCardId = this.selectedCardId === id ? null : id; this._renderLifeCycleBoard(); });
+      card.addEventListener('click', () => {
+        if (card.dataset.skipNextClick) { delete card.dataset.skipNextClick; return; }
+        this.sound.playCardPickup();
+        this.selectedCardId = this.selectedCardId === id ? null : id;
+        this._renderLifeCycleBoard();
+      });
+      this._attachTouchDrag(card, {
+        payloadId: id,
+        slotSelector: '.cycle-slot',
+        slotAttr: 'data-slot',
+        isSlotFilled: (key) => Boolean(this.placedSlots[Number(key)]),
+        onDrop: (cardId, slotKey, slotEl) => this._tryPlaceCard(cardId, Number(slotKey), slotEl),
+      });
     });
 
     dock.querySelectorAll('.cycle-slot').forEach((slot) => {
